@@ -70,6 +70,9 @@
             android:name=".activity.ActivitySettingsNew"
             android:configChanges="orientation|keyboardHidden|screenSize" />
         <activity
+            android:name=".activity.ActivityAbout"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
+        <activity
             android:name=".activity.ActivityWebView"
             android:configChanges="orientation|keyboardHidden|screenSize" />
         <activity
