@@ -53,6 +53,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -98,6 +99,7 @@ public class ActivityPostDetail extends AppCompatActivity {
     LinearLayout lytImage;
     AdsManager adsManager;
     AdsPref adsPref;
+    BottomNavigationView navigation;
     Tools tools;
     String postId;
     OnBackPressedDispatcher onBackPressedDispatcher;
@@ -112,6 +114,7 @@ public class ActivityPostDetail extends AppCompatActivity {
         adsManager = new AdsManager(this);
         tools = new Tools(this);
         Tools.setNavigation(this);
+        setupFooterNavigation();
         Tools.setupAppDetailBarLayout(this);
 
         postId = getIntent().getStringExtra(Constant.EXTRA_ID);
@@ -178,6 +181,42 @@ public class ActivityPostDetail extends AppCompatActivity {
         initShimmerLayout();
         handleOnBackPressed();
 
+    }
+
+    private void setupFooterNavigation() {
+        navigation = findViewById(R.id.navigation);
+        navigation.getMenu().clear();
+        if (sharedPref.getIsShowPageMenu()) {
+            navigation.inflateMenu(R.menu.navigation_default);
+        } else {
+            navigation.inflateMenu(R.menu.navigation_no_page);
+        }
+        navigation.setLabelVisibilityMode(BottomNavigationView.LABEL_VISIBILITY_LABELED);
+        if (sharedPref.getIsDarkTheme()) {
+            navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.color_dark_bottom_navigation));
+        } else {
+            navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.color_light_bottom_navigation));
+        }
+        navigation.setOnItemSelectedListener(item -> {
+            int tabIndex;
+            if (item.getItemId() == R.id.navigation_recent) {
+                tabIndex = 0;
+            } else if (item.getItemId() == R.id.navigation_page) {
+                tabIndex = 1;
+            } else if (item.getItemId() == R.id.navigation_category) {
+                tabIndex = sharedPref.getIsShowPageMenu() ? 2 : 1;
+            } else if (item.getItemId() == R.id.navigation_favorite) {
+                tabIndex = sharedPref.getIsShowPageMenu() ? 3 : 2;
+            } else {
+                return false;
+            }
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra("open_navigation_tab", tabIndex);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+            return true;
+        });
     }
 
     public void handleOnBackPressed() {
