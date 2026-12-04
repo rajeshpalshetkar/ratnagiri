@@ -154,6 +154,13 @@ public class ActivityPageDetail extends AppCompatActivity {
             navigation.inflateMenu(R.menu.navigation_no_page);
         }
         navigation.setLabelVisibilityMode(BottomNavigationView.LABEL_VISIBILITY_LABELED);
+        // District information/Blogger page detail belongs to the Information tab.
+        if (sharedPref.getIsShowPageMenu()) {
+            navigation.setSelectedItemId(R.id.navigation_page);
+        } else {
+            // With the Page tab disabled, the district information screen is opened from Home.
+            navigation.setSelectedItemId(R.id.navigation_recent);
+        }
         if (sharedPref.getIsDarkTheme()) {
             navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.color_dark_bottom_navigation));
         } else {
