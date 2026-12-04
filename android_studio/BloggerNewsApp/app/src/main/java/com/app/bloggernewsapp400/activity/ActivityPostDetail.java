@@ -448,26 +448,9 @@ public class ActivityPostDetail extends AppCompatActivity {
                     .setTitle(getString(R.string.title_dialog_font_size))
                     .setSingleChoiceItems(items, itemSelected, (dialogInterface, i) -> singleChoiceSelected = items[i])
                     .setPositiveButton(R.string.dialog_option_ok, (dialogInterface, i) -> {
-                        WebSettings webSettings = webView.getSettings();
-                        if (singleChoiceSelected.equals(getResources().getString(R.string.font_size_xsmall))) {
-                            sharedPref.updateFontSize(0);
-                            webSettings.setDefaultFontSize(Constant.FONT_SIZE_XSMALL);
-                        } else if (singleChoiceSelected.equals(getResources().getString(R.string.font_size_small))) {
-                            sharedPref.updateFontSize(1);
-                            webSettings.setDefaultFontSize(Constant.FONT_SIZE_SMALL);
-                        } else if (singleChoiceSelected.equals(getResources().getString(R.string.font_size_medium))) {
-                            sharedPref.updateFontSize(2);
-                            webSettings.setDefaultFontSize(Constant.FONT_SIZE_MEDIUM);
-                        } else if (singleChoiceSelected.equals(getResources().getString(R.string.font_size_large))) {
-                            sharedPref.updateFontSize(3);
-                            webSettings.setDefaultFontSize(Constant.FONT_SIZE_LARGE);
-                        } else if (singleChoiceSelected.equals(getResources().getString(R.string.font_size_xlarge))) {
-                            sharedPref.updateFontSize(4);
-                            webSettings.setDefaultFontSize(Constant.FONT_SIZE_XLARGE);
-                        } else {
-                            sharedPref.updateFontSize(2);
-                            webSettings.setDefaultFontSize(Constant.FONT_SIZE_MEDIUM);
-                        }
+                        int selectedIndex = Arrays.asList(items).indexOf(singleChoiceSelected);
+                        sharedPref.updateFontSize(selectedIndex >= 0 ? selectedIndex : 2);
+                        Tools.applyWebViewTextSize(webView, sharedPref);
                         dialogInterface.dismiss();
                     })
                     .show();
