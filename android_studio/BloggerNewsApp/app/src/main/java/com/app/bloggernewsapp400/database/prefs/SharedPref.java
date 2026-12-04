@@ -43,6 +43,12 @@ public class SharedPref {
         return sharedPreferences.getLong("last_known_config_timestamp", 0L);
     }
 
+    // Force the next app launch to fetch the latest remote configuration.
+    public void expireLastKnownConfig() {
+        editor.putLong("last_known_config_timestamp", 0L);
+        editor.apply();
+    }
+
     public Boolean getIsFirstTimeLaunch() {
         return sharedPreferences.getBoolean("is_first_time", true);
     }
