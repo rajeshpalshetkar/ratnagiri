@@ -202,25 +202,9 @@
                         android:textColor="?attr/colorPrimary"
                         android:textSize="15sp" />
 
-                    <TextView
-                        android:id="@+id/btn_about_privacy"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="14dp"
-                        android:paddingBottom="14dp"
-                        android:text="@string/title_settings_privacy"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="15sp" />
+                    
 
-                    <TextView
-                        android:id="@+id/btn_about_terms"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="14dp"
-                        android:paddingBottom="14dp"
-                        android:text="@string/title_settings_terms"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="15sp" />
+                    
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
