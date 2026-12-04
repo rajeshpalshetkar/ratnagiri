@@ -384,7 +384,7 @@
 
                                 </RelativeLayout>
 
-                                <RelativeLayout
+                                <LinearLayout
                                     android:id="@+id/btn_refresh_app_data"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
@@ -409,7 +409,7 @@
                                         android:layout_marginTop="@dimen/gnt_no_margin"
                                         android:text="@string/subtitle_settings_refresh_app_data" />
 
-                                </RelativeLayout>
+                                </LinearLayout>
 
                                 <RelativeLayout
                                     android:id="@+id/btn_clear_search_history"
