@@ -16,6 +16,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.PorterDuff;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -109,6 +110,7 @@ public class AdapterPost extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public class OriginalViewHolder extends RecyclerView.ViewHolder {
         public TextView txtTitle;
         public TextView txtDescription;
+        public float defaultDescriptionTextSize;
         public TextView txtDate;
         public ImageView icDate;
         public View lytUncategorized;
@@ -124,6 +126,7 @@ public class AdapterPost extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             super(v);
             txtTitle = v.findViewById(R.id.txt_title);
             txtDescription = v.findViewById(R.id.txt_description);
+            defaultDescriptionTextSize = txtDescription.getTextSize();
             txtDate = v.findViewById(R.id.txt_date);
             icDate = v.findViewById(R.id.ic_date);
             lytUncategorized = v.findViewById(R.id.txt_label_uncategorized);
@@ -203,6 +206,12 @@ public class AdapterPost extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             if (sharedPref.showShortDescription()) {
                 vItem.txtTitle.setMaxLines(2);
+                int[] zoomLevels = {80, 90, 100, 110, 120};
+                int selectedFontSize = sharedPref.getFontSize();
+                if (selectedFontSize < 0 || selectedFontSize >= zoomLevels.length) selectedFontSize = 2;
+                vItem.txtDescription.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                        vItem.defaultDescriptionTextSize * zoomLevels[selectedFontSize] / 100f);
+                vItem.txtDescription.setVisibility(View.VISIBLE);
                 vItem.txtDescription.setText(Tools.parseHtml(htmlData.text()));
             } else {
                 vItem.txtTitle.setMaxLines(3);
