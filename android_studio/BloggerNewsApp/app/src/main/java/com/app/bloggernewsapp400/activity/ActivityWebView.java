@@ -23,6 +23,10 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.app.bloggernewsapp400.R;
 import com.app.bloggernewsapp400.database.prefs.SharedPref;
+import com.app.bloggernewsapp400.util.Constant;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.Arrays;
 import com.app.bloggernewsapp400.util.Tools;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
@@ -31,6 +35,7 @@ public class ActivityWebView extends AppCompatActivity {
 
     String title;
     String url;
+    private String singleChoiceSelected;
     WebView webView;
     FrameLayout customViewContainer;
     LinearProgressIndicator progressBar;
@@ -86,6 +91,7 @@ public class ActivityWebView extends AppCompatActivity {
     public void loadData() {
 
         webView.getSettings().setJavaScriptEnabled(true);
+        Tools.applyWebViewTextSize(webView, sharedPref);
         webView.getSettings().setBuiltInZoomControls(false);
         webView.getSettings().setSupportZoom(true);
         webView.setWebViewClient(new CustomWebViewClient());
@@ -175,6 +181,7 @@ public class ActivityWebView extends AppCompatActivity {
 
         @Override
         public void onPageFinished(WebView view, String url) {
+            Tools.applyWebViewTextSize(view, sharedPref);
             progressBar.setVisibility(View.GONE);
         }
 
@@ -213,6 +220,7 @@ public class ActivityWebView extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_page_detail, menu);
         return true;
     }
 
@@ -220,6 +228,22 @@ public class ActivityWebView extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem menuItem) {
         if (menuItem.getItemId() == android.R.id.home) {
             onBackPressedDispatcher.onBackPressed();
+            return true;
+        } else if (menuItem.getItemId() == R.id.action_font_size) {
+            String[] items = getResources().getStringArray(R.array.dialog_font_size);
+            int selected = sharedPref.getFontSize();
+            if (selected < 0 || selected >= items.length) selected = 2;
+            singleChoiceSelected = items[selected];
+            new MaterialAlertDialogBuilder(ActivityWebView.this)
+                    .setTitle(getString(R.string.title_dialog_font_size))
+                    .setSingleChoiceItems(items, selected, (dialog, which) -> singleChoiceSelected = items[which])
+                    .setPositiveButton(R.string.dialog_option_ok, (dialog, which) -> {
+                        int selectedIndex = Arrays.asList(items).indexOf(singleChoiceSelected);
+                        sharedPref.updateFontSize(selectedIndex >= 0 ? selectedIndex : 2);
+                        Tools.applyWebViewTextSize(webView, sharedPref);
+                        dialog.dismiss();
+                    })
+                    .show();
             return true;
         }
         return super.onOptionsItemSelected(menuItem);
