@@ -19,7 +19,7 @@
                 android:id="@+id/coordinatorLayout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_above="@+id/bannerAdView">
+                android:layout_above="@id/lyt_navigation">
 
                 <ViewStub
                     android:id="@+id/header_view"
@@ -81,11 +81,26 @@
 
             </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-            <com.solodroidx.ads.ui.BannerAdView
-                android:id="@+id/bannerAdView"
+            <LinearLayout
+                android:id="@+id/lyt_navigation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_alignParentBottom="true" />
+                android:layout_alignParentBottom="true"
+                android:orientation="vertical">
+
+                <com.solodroidx.ads.ui.BannerAdView
+                    android:id="@+id/bannerAdView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.bottomnavigation.BottomNavigationView
+                    android:id="@+id/navigation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/windowBackground"
+                    app:elevation="0dp" />
+
+            </LinearLayout>
 
         </RelativeLayout>
 
@@ -93,7 +108,8 @@
             android:id="@+id/navigation_bar_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true" />
+            android:layout_alignParentBottom="true"
+            android:visibility="gone" />
 
     </RelativeLayout>
 
