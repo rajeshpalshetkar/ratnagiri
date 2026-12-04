@@ -12,7 +12,7 @@
         android:layout_marginTop="8dp"
         android:paddingStart="4dp"
         android:text="आपला जिल्हा, आपली माहिती"
-        android:textColor="@color/color_light_text"
+        android:textColor="#1B2A4A"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -20,9 +20,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
+        android:lineSpacingExtra="2dp"
         android:paddingStart="4dp"
         android:text="रत्नागिरी जिल्ह्यातील २७ महत्त्वाच्या माहिती विभागांचा एकाच ठिकाणी संदर्भ"
-        android:textColor="@color/color_light_icon"
+        android:textColor="#5B6678"
         android:textSize="12sp" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -39,6 +40,8 @@
                 android:id="@+id/recycler_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp"
                 android:scrollbars="none"
                 android:scrollingCache="true" />
 
