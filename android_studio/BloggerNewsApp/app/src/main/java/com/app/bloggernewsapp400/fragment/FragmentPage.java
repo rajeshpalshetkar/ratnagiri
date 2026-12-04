@@ -62,6 +62,7 @@ public class FragmentPage extends Fragment {
     private boolean useConfiguredPages = false;
     private final Map<String, Post> configuredPageResults = new HashMap<>();
     private List<InformationPage> enabledConfiguredPages = new ArrayList<>();
+    private final Map<String, String> configuredPageIcons = new HashMap<>();
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -86,6 +87,7 @@ public class FragmentPage extends Fragment {
 
         //set data and list adapter
         adapterPage = new AdapterPage(activity, recyclerView, posts);
+        adapterPage.setInformationPageIcons(configuredPageIcons);
         recyclerView.setAdapter(adapterPage);
 
         adapterPage.setOnItemClickListener((view, obj, position) -> {
@@ -212,9 +214,11 @@ public class FragmentPage extends Fragment {
 
             useConfiguredPages = true;
             enabledConfiguredPages.clear();
+            configuredPageIcons.clear();
             for (InformationPage page : informationPagesConfig.pages) {
                 if (page != null && page.enabled && page.id != null && !page.id.trim().isEmpty()) {
                     enabledConfiguredPages.add(page);
+                    configuredPageIcons.put(page.id.trim(), page.icon);
                 }
             }
             Collections.sort(enabledConfiguredPages, Comparator.comparingInt(page -> page.order));
@@ -222,6 +226,7 @@ public class FragmentPage extends Fragment {
             Log.e("FragmentPage", "Unable to read information_pages configuration", e);
             useConfiguredPages = false;
             enabledConfiguredPages.clear();
+            configuredPageIcons.clear();
         }
     }
 
