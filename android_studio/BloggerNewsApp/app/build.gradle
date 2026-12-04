@@ -7,7 +7,7 @@ android {
     namespace 'com.app.bloggernewsapp400'
     compileSdk 36
     defaultConfig {
-        applicationId "in.digitalmotions.ratnagirinews"
+        applicationId "in.digitalmotions.ratnagiri.news"
         minSdk 23
         targetSdk 36
         versionCode 12
