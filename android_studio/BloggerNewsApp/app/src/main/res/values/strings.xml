@@ -100,6 +100,21 @@
     <string name="title_settings_share">Share to friends</string>
     <string name="title_settings_more_apps">More apps</string>
     <string name="title_settings_about">About</string>
+    <string name="about_tagline">आपल्या जिल्ह्याचा डिजिटल आवाज</string>
+    <string name="about_intro_title">ॲपविषयी</string>
+    <string name="about_intro">रत्नागिरी जिल्ह्यातील ताज्या बातम्या, स्थानिक घडामोडी आणि उपयुक्त माहिती एका ठिकाणी मिळवा.</string>
+    <string name="about_features_title">ॲपची वैशिष्ट्ये</string>
+    <string name="about_features">• ताज्या स्थानिक बातम्या\n• जिल्हा व परिसराची उपयुक्त माहिती\n• महत्त्वाच्या अपडेट्ससाठी नोटिफिकेशन्स\n• आवडत्या बातम्या सेव्ह करण्याची सुविधा</string>
+    <string name="about_editor_label">संपादक</string>
+    <string name="about_editor_name">राजेश पालशेतकर</string>
+    <string name="about_publisher_label">प्रकाशक</string>
+    <string name="about_publisher_name">प्रसिद्ध भारत</string>
+    <string name="about_developer_label">तांत्रिक विकासक</string>
+    <string name="about_developer_name">Digital Motions</string>
+    <string name="about_links_title">अधिक माहिती व संपर्क</string>
+    <string name="about_website">🌐  www.prasiddhbharat.com</string>
+    <string name="about_email">✉  digitalmotions9@gmail.com</string>
+    <string name="title_about_email">ई-मेल पाठवा</string>
     <string name="msg_about_version">Version</string>
 
     <!--exit dialog-->
