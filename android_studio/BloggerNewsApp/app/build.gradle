@@ -8,9 +8,9 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId "in.digitalmotions.ratnagiri.news"
-        minSdk 23
+        minSdk 24
         targetSdk 36
-        versionCode 13
+        versionCode 27
         versionName "2.0.2"
         multiDexEnabled true
     }
