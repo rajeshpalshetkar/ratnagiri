@@ -73,6 +73,8 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
     private RtlViewPager viewPagerRTL;
     private AppUpdateManager appUpdateManager;
     private ActivityResultLauncher<IntentSenderRequest> appUpdateResultLauncher;
+    private boolean updateFlowInProgress = false;
+    private boolean updateCheckInProgress = false;
     private long exitTime = 0;
     BottomNavigationView navigation;
     Toolbar toolbar;
@@ -353,6 +355,9 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
     protected void onResume() {
         super.onResume();
         adsManager.resumeBannerAd(adsPref.getIsBannerHome());
+        if (!BuildConfig.DEBUG && appUpdateManager != null) {
+            checkForImmediateUpdate();
+        }
     }
 
     @Override
@@ -404,44 +409,63 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
     private void inAppUpdate() {
         appUpdateManager = AppUpdateManagerFactory.create(getApplicationContext());
         appUpdateResultLauncher = registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+            updateFlowInProgress = false;
             if (result.getResultCode() == Activity.RESULT_OK) {
-                showSnackBar("Update success!");
+                Log.d(TAG, "Immediate update flow completed.");
+                checkForImmediateUpdate();
             } else if (result.getResultCode() == Activity.RESULT_CANCELED) {
-                showSnackBar("Update canceled");
-                Log.d(TAG, "Update flow cancelled by user.");
+                Log.d(TAG, "Mandatory update was cancelled. Closing app to prevent bypass.");
+                finishAffinity();
             } else {
-                showSnackBar("Update Failed!");
-                Log.e(TAG, "Update flow failed with result code: " + result.getResultCode());
+                Log.e(TAG, "Mandatory update flow failed with result code: " + result.getResultCode());
+                finishAffinity();
             }
         });
+        checkForImmediateUpdate();
+    }
 
-        Task<AppUpdateInfo> appUpdateInfoTask = appUpdateManager.getAppUpdateInfo();
-        appUpdateInfoTask.addOnSuccessListener(appUpdateInfo -> {
-            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
-                startUpdateFlow(appUpdateInfo);
-            } else if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+    private void checkForImmediateUpdate() {
+        if (appUpdateManager == null || updateCheckInProgress || updateFlowInProgress || isFinishing()) {
+            return;
+        }
+
+        updateCheckInProgress = true;
+        appUpdateManager.getAppUpdateInfo().addOnCompleteListener(task -> {
+            updateCheckInProgress = false;
+            if (!task.isSuccessful() || isFinishing()) {
+                if (!task.isSuccessful()) {
+                    Log.e(TAG, "Unable to check for app update.", task.getException());
+                }
+                return;
+            }
+
+            AppUpdateInfo appUpdateInfo = task.getResult();
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+                    || (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                    && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE))) {
                 startUpdateFlow(appUpdateInfo);
             }
         });
     }
 
     private void startUpdateFlow(AppUpdateInfo appUpdateInfo) {
-        AppUpdateOptions appUpdateOptions = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).setAllowAssetPackDeletion(true).build();
-        appUpdateManager.startUpdateFlowForResult(appUpdateInfo, appUpdateResultLauncher, appUpdateOptions);
-    }
+        if (updateFlowInProgress || isFinishing()) {
+            return;
+        }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == Constant.IMMEDIATE_APP_UPDATE_REQ_CODE) {
-            if (resultCode == RESULT_OK) {
-                showSnackBar("Update success!");
-            } else if (resultCode == RESULT_CANCELED) {
-                showSnackBar("Update canceled");
-            } else {
-                showSnackBar("Update Failed!");
-                inAppUpdate();
+        AppUpdateOptions appUpdateOptions = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE)
+                .setAllowAssetPackDeletion(true)
+                .build();
+        try {
+            boolean flowStarted = appUpdateManager.startUpdateFlowForResult(
+                    appUpdateInfo, appUpdateResultLauncher, appUpdateOptions);
+            updateFlowInProgress = flowStarted;
+            if (!flowStarted) {
+                Log.w(TAG, "Google Play did not start the immediate update flow.");
             }
+        } catch (Exception e) {
+            updateFlowInProgress = false;
+            Log.e(TAG, "Unable to start mandatory update flow.", e);
         }
     }
 
