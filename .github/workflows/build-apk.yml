@@ -3,7 +3,7 @@ name: Ratnagiri Android App Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, premium-ui-upgrade]
 
 permissions:
   contents: read
