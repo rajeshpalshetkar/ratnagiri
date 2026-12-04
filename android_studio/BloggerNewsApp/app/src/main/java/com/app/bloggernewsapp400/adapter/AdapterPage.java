@@ -16,14 +16,8 @@ import androidx.recyclerview.widget.StaggeredGridLayoutManager;
 
 import com.app.bloggernewsapp400.R;
 import com.app.bloggernewsapp400.model.Post;
-import com.app.bloggernewsapp400.util.Constant;
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.bumptech.glide.request.RequestOptions;
-
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.select.Elements;
+import java.util.HashMap;
+import java.util.Map;
 
 import java.util.List;
 
@@ -37,6 +31,22 @@ public class AdapterPage extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private boolean loading;
     private OnLoadMoreListener onLoadMoreListener;
     boolean scrolling = false;
+    private Map<String, String> informationPageIcons = new HashMap<>();
+    public void setInformationPageIcons(Map<String, String> icons) {
+        informationPageIcons = icons == null ? new HashMap<>() : new HashMap<>(icons);
+        notifyDataSetChanged();
+    }
+    private int getInformationIcon(String name) {
+        if (name == null) return R.drawable.ic_info_outline;
+        switch (name.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "phone": return R.drawable.ic_info_phone;
+            case "shield": return R.drawable.ic_info_shield;
+            case "file-text": return R.drawable.ic_info_file;
+            case "megaphone": return R.drawable.ic_info_megaphone;
+            case "message-circle": return R.drawable.ic_info_message;
+            case "info": default: return R.drawable.ic_info_outline;
+        }
+    }
 
     public interface OnItemClickListener {
         void onItemClick(View view, Post obj, int position);
@@ -113,25 +123,12 @@ public class AdapterPage extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             vItem.txtTitle.setText(p.title);
 
-            Document content = Jsoup.parse(p.content);
-            vItem.txtDescription.setText(content.text());
-
-            Document image = Jsoup.parse(p.content);
-            Elements element = image.select("img");
-            if (element.hasAttr("src")) {
-                Glide.with(context)
-                        .load(element.get(0).attr("src").replace(" ", "%20"))
-                        .apply(new RequestOptions().override(Constant.THUMBNAIL_WIDTH, Constant.THUMBNAIL_HEIGHT))
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .placeholder(R.drawable.bg_button_transparent)
-                        .centerCrop()
-                        .into(vItem.thumbnailImage);
-                vItem.txtAlphabet.setVisibility(View.GONE);
-            } else {
-                vItem.thumbnailImage.setImageResource(R.drawable.bg_button_transparent);
-                vItem.txtAlphabet.setVisibility(View.VISIBLE);
-                vItem.txtAlphabet.setText(p.title.substring(0, 1));
-            }
+            vItem.txtDescription.setText("");
+            // Always use configured vector icons; ignore all images inside Blogger page content.
+            vItem.txtAlphabet.setVisibility(View.GONE);
+            vItem.thumbnailImage.setVisibility(View.VISIBLE);
+            vItem.thumbnailImage.setImageResource(getInformationIcon(informationPageIcons.get(p.id)));
+            vItem.thumbnailImage.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
 
             vItem.lytParent.setOnClickListener(view -> {
                 if (mOnItemClickListener != null) {
