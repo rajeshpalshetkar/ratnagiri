@@ -109,6 +109,8 @@ public class AdapterPost extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public class OriginalViewHolder extends RecyclerView.ViewHolder {
         public TextView txtTitle;
         public TextView txtDescription;
+        public float titleBaseTextSize;
+        public float descriptionBaseTextSize;
         public TextView txtDate;
         public ImageView icDate;
         public View lytUncategorized;
@@ -124,6 +126,8 @@ public class AdapterPost extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             super(v);
             txtTitle = v.findViewById(R.id.txt_title);
             txtDescription = v.findViewById(R.id.txt_description);
+            titleBaseTextSize = txtTitle.getTextSize();
+            descriptionBaseTextSize = txtDescription.getTextSize();
             txtDate = v.findViewById(R.id.txt_date);
             icDate = v.findViewById(R.id.ic_date);
             lytUncategorized = v.findViewById(R.id.txt_label_uncategorized);
@@ -201,8 +205,21 @@ public class AdapterPost extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             vItem.txtTitle.setText(p.title);
 
+            // Apply the same five font-size choices used by Settings to both home-card text views.
+            int[] zoomLevels = {80, 90, 100, 110, 120};
+            int selectedFontSize = sharedPref.getFontSize();
+            if (selectedFontSize < 0 || selectedFontSize >= zoomLevels.length) {
+                selectedFontSize = 2;
+            }
+            float textScale = zoomLevels[selectedFontSize] / 100f;
+            vItem.txtTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                    vItem.titleBaseTextSize * textScale);
+            vItem.txtDescription.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                    vItem.descriptionBaseTextSize * textScale);
+
             if (sharedPref.showShortDescription()) {
                 vItem.txtTitle.setMaxLines(2);
+                vItem.txtDescription.setVisibility(View.VISIBLE);
                 vItem.txtDescription.setText(Tools.parseHtml(htmlData.text()));
             } else {
                 vItem.txtTitle.setMaxLines(3);
