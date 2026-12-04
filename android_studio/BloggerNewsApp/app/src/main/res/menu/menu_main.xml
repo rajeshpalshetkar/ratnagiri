@@ -9,6 +9,11 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_refresh_config"
+        android:title="@string/title_menu_refresh_app_data"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_more"
         android:icon="@drawable/ic_settings_white"
         android:title="@string/title_menu_more"
