@@ -82,6 +82,10 @@
     <string name="sub_title_settings_text_size">Preferred text size for content description</string>
     <string name="title_settings_notification">Push Notification</string>
     <string name="sub_title_settings_notification">Manage push notification settings</string>
+    <string name="title_settings_refresh_app_data">ॲप डेटा रिफ्रेश करा</string>
+    <string name="subtitle_settings_refresh_app_data">नवीन सेटिंग्ज आणि कॉन्फिगरेशन त्वरित डाउनलोड करा</string>
+    <string name="msg_refresh_app_data_no_internet">इंटरनेट उपलब्ध नाही. कृपया कनेक्शन तपासा.</string>
+    <string name="msg_refresh_app_data_start">नवीन ॲप डेटा डाउनलोड करत आहोत...</string>
     <string name="title_settings_clear_cache">Clear Cache</string>
     <string name="sub_settings_clear_cache_start">Free up</string>
     <string name="sub_settings_clear_cache_end">of space</string>
