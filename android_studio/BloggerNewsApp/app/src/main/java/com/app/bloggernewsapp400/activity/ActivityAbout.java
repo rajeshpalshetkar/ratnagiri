@@ -23,7 +23,6 @@ public class ActivityAbout extends AppCompatActivity {
         setContentView(R.layout.activity_about);
         sharedPref = new SharedPref(this);
         Tools.setNavigation(this);
-        Tools.setupAppBarLayout(this);
         Tools.setupToolbar(this, findViewById(R.id.toolbar), getString(R.string.title_settings_about), true);
 
         android.widget.TextView version = findViewById(R.id.txt_about_version);
@@ -36,10 +35,6 @@ public class ActivityAbout extends AppCompatActivity {
             intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name) + " - संपर्क");
             startActivity(Intent.createChooser(intent, getString(R.string.title_about_email)));
         });
-        findViewById(R.id.btn_about_privacy).setOnClickListener(v ->
-                openUrl(sharedPref.getPrivacyPolicyUrl()));
-        findViewById(R.id.btn_about_terms).setOnClickListener(v ->
-                openUrl(sharedPref.getTermsConditionsUrl()));
     }
 
     private void openUrl(String url) {
