@@ -37,7 +37,7 @@ public class ActivitySplash extends AppCompatActivity {
     public static final String TAG = "SplashActivity";
     Call<CallbackConfig> callbackConfigCall = null;
     Call<CallbackLabel> callbackLabelCall = null;
-    ImageView imgSplash;
+    ImageView imgSplash;\n    SplashProgressView splashProgress;
     AdsManager adsManager;
     SharedPref sharedPref;
     AdsPref adsPref;
@@ -61,14 +61,14 @@ public class ActivitySplash extends AppCompatActivity {
         adsManager = new AdsManager(this);
         adsManager.initializeAd();
 
-        imgSplash = findViewById(R.id.img_splash);
+        imgSplash = findViewById(R.id.img_splash);\n        splashProgress = findViewById(R.id.splash_progress);\n        splashProgress.setProgress(12);
         // Keep the supplied Ratnagiri News identity on the in-app launch screen.
         imgSplash.setImageResource(R.drawable.ratnagiri_news_logo);
 
         Tools.postDelayed(this::requestConfig, Config.DELAY_SPLASH);
     }
 
-    private void requestConfig() {
+    private void requestConfig() {\n        splashProgress.setProgress(28);
         String source = Config.REMOTE_CONFIG_SOURCE == null ? "" : Config.REMOTE_CONFIG_SOURCE.trim();
 
         // A remote config source is optional. If it is unavailable, use the last
@@ -82,7 +82,7 @@ public class ActivitySplash extends AppCompatActivity {
         Log.d(TAG, "Started optional remote config request");
     }
 
-    private void requestAPI(String remoteUrl) {
+    private void requestAPI(String remoteUrl) {\n        splashProgress.setProgress(42);
         try {
             if (remoteUrl.startsWith("http://") || remoteUrl.startsWith("https://")) {
                 if (remoteUrl.contains("drive.google.com")) {
@@ -106,7 +106,7 @@ public class ActivitySplash extends AppCompatActivity {
                 @Override
                 public void onResponse(@NonNull Call<CallbackConfig> call, @NonNull Response<CallbackConfig> response) {
                     CallbackConfig resp = response.isSuccessful() ? response.body() : null;
-                    if (isValidConfig(resp)) {
+                    if (isValidConfig(resp)) {\n                        splashProgress.setProgress(68);
                         sharedPref.saveLastKnownConfig(new Gson().toJson(resp));
                         displayApiResults(resp);
                     } else {
@@ -149,7 +149,7 @@ public class ActivitySplash extends AppCompatActivity {
                 && config.ads != null;
     }
 
-    private void loadCachedConfigOrContinue() {
+    private void loadCachedConfigOrContinue() {\n        splashProgress.setProgress(62);
         String cachedJson = sharedPref.getLastKnownConfig();
         if (cachedJson != null && !cachedJson.trim().isEmpty()) {
             try {
@@ -221,7 +221,7 @@ public class ActivitySplash extends AppCompatActivity {
         }
     }
 
-    private void requestLabel() {
+    private void requestLabel() {\n        splashProgress.setProgress(82);
         this.callbackLabelCall = RestAdapter.createApiCategory(sharedPref.getBloggerId()).getLabel();
         this.callbackLabelCall.enqueue(new Callback<>() {
             public void onResponse(@NonNull Call<CallbackLabel> call, @NonNull Response<CallbackLabel> response) {
@@ -244,7 +244,7 @@ public class ActivitySplash extends AppCompatActivity {
         });
     }
 
-    private void showAppOpenAdIfAvailable() {
+    private void showAppOpenAdIfAvailable() {\n        splashProgress.setProgress(96);
         if (isForceOpenAds) {
             if (adsPref.getIsAppOpenAdOnStart()) {
                 adsManager.loadAppOpenAd(adsPref.getIsAppOpenAdOnStart(), true, () -> {
@@ -267,7 +267,7 @@ public class ActivitySplash extends AppCompatActivity {
         }
     }
 
-    private void startMainActivity() {
+    private void startMainActivity() {\n        splashProgress.setProgress(100);
         Intent intent = new Intent(getApplicationContext(), MainActivity.class);
         startActivity(intent);
         finish();
