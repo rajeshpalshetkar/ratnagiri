@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "493232828875",
-    "project_id": "ratnagiri-news",
-    "storage_bucket": "ratnagiri-news.firebasestorage.app"
+    "project_number": "484450343367",
+    "project_id": "ratnagirinews-3dd3b",
+    "storage_bucket": "ratnagirinews-3dd3b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:493232828875:android:d727f6f66957ab1a32864e",
+        "mobilesdk_app_id": "1:484450343367:android:e76f55fb8c4fcee2b761e2",
         "android_client_info": {
-          "package_name": "in.digitalmotions.ratnagirinews"
+          "package_name": "in.digitalmotions.ratnagiri.news"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "493232828875-s78kantettpvn8hpq54eqhvre42r7737.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCZRt5PnsJVG0Fiqp2wfqKzRruBhrMu4cw"
+          "current_key": "AIzaSyA1eLn7SvLzAZzPCsp4GeeYH8H6OdVQ7b8"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "493232828875-s78kantettpvn8hpq54eqhvre42r7737.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
