@@ -4,6 +4,7 @@ import com.app.bloggernewsapp400.model.Ads;
 import com.app.bloggernewsapp400.model.App;
 import com.app.bloggernewsapp400.model.Blog;
 import com.app.bloggernewsapp400.model.CustomCategory;
+import com.app.bloggernewsapp400.model.InformationPages;
 
 public class CallbackConfig {
 
@@ -11,5 +12,6 @@ public class CallbackConfig {
     public App app = null;
     public Ads ads = null;
     public CustomCategory custom_category = null;
+    public InformationPages information_pages = null;
 
 }
