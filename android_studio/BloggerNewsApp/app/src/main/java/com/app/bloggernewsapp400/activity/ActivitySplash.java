@@ -35,6 +35,8 @@ import com.google.gson.Gson;
 public class ActivitySplash extends AppCompatActivity {
 
     public static final String TAG = "SplashActivity";
+    // Revalidate the remote JSON every three days; use the saved copy between checks.
+    private static final long CONFIG_CACHE_TTL_MS = 3L * 24L * 60L * 60L * 1000L;
     Call<CallbackConfig> callbackConfigCall = null;
     Call<CallbackLabel> callbackLabelCall = null;
     ImageView imgSplash;
@@ -75,15 +77,21 @@ public class ActivitySplash extends AppCompatActivity {
         splashProgress.setProgress(28);
         String source = Config.REMOTE_CONFIG_SOURCE == null ? "" : Config.REMOTE_CONFIG_SOURCE.trim();
 
-        // A remote config source is optional. If it is unavailable, use the last
-        // successfully downloaded configuration rather than blocking app startup.
+        // Use a recently validated configuration for up to three days.
+        // Expired or missing cache triggers a remote refresh; failures fall back to cache.
+        if (hasFreshCachedConfig()) {
+            Log.d(TAG, "Using configuration cache (valid for three days)");
+            loadCachedConfigOrContinue();
+            return;
+        }
+
         if (source.isEmpty()) {
             loadCachedConfigOrContinue();
             return;
         }
 
         requestAPI(source);
-        Log.d(TAG, "Started optional remote config request");
+        Log.d(TAG, "Started remote config refresh");
     }
 
     private void requestAPI(String remoteUrl) {
@@ -114,6 +122,7 @@ public class ActivitySplash extends AppCompatActivity {
                     if (isValidConfig(resp)) {
                         splashProgress.setProgress(68);
                         sharedPref.saveLastKnownConfig(new Gson().toJson(resp));
+                        sharedPref.saveLastKnownConfigTimestamp(System.currentTimeMillis());
                         displayApiResults(resp);
                     } else {
                         Log.w(TAG, "Remote config was empty or invalid; trying cached config");
@@ -142,6 +151,23 @@ public class ActivitySplash extends AppCompatActivity {
         } catch (Exception ignored) {
         }
         return "";
+    }
+
+    private boolean hasFreshCachedConfig() {
+        String cachedJson = sharedPref.getLastKnownConfig();
+        if (cachedJson == null || cachedJson.trim().isEmpty()) return false;
+
+        long savedAt = sharedPref.getLastKnownConfigTimestamp();
+        long age = System.currentTimeMillis() - savedAt;
+        if (savedAt <= 0 || age < 0 || age >= CONFIG_CACHE_TTL_MS) return false;
+
+        try {
+            CallbackConfig cached = new Gson().fromJson(cachedJson, CallbackConfig.class);
+            return isValidConfig(cached);
+        } catch (Exception e) {
+            Log.w(TAG, "Cached configuration failed validation", e);
+            return false;
+        }
     }
 
     private boolean isValidConfig(CallbackConfig config) {
