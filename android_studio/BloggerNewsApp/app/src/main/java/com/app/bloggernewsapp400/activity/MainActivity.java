@@ -251,7 +251,16 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
             } else {
                 if (viewPager != null) viewPager.setCurrentItem(tabIndex);
             }
+            updateBottomNavigationSelection(tabIndex);
         }
+    }
+
+    private void updateBottomNavigationSelection(int tabIndex) {
+        if (navigation == null || navigation.getMenu().size() == 0) {
+            return;
+        }
+        int safeIndex = Math.max(0, Math.min(tabIndex, navigation.getMenu().size() - 1));
+        navigation.getMenu().getItem(safeIndex).setChecked(true);
     }
 
     @Override
