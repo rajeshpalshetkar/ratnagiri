@@ -33,6 +33,16 @@ public class SharedPref {
         return sharedPreferences.getString("last_known_config", "");
     }
 
+    // Timestamp of the last successfully validated remote configuration.
+    public void saveLastKnownConfigTimestamp(long timestamp) {
+        editor.putLong("last_known_config_timestamp", timestamp);
+        editor.apply();
+    }
+
+    public long getLastKnownConfigTimestamp() {
+        return sharedPreferences.getLong("last_known_config_timestamp", 0L);
+    }
+
     public Boolean getIsFirstTimeLaunch() {
         return sharedPreferences.getBoolean("is_first_time", true);
     }
