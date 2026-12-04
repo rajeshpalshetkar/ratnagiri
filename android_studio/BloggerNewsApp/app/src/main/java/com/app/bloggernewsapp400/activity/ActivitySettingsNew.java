@@ -215,16 +215,8 @@ public class ActivitySettingsNew extends AppCompatActivity {
 
         findViewById(R.id.btn_more_apps).setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(sharedPref.getMoreAppsUrl()))));
 
-        findViewById(R.id.btn_about).setOnClickListener(v -> {
-            LayoutInflater layoutInflater = LayoutInflater.from(ActivitySettingsNew.this);
-            View view = layoutInflater.inflate(R.layout.dialog_about, null);
-            TextView txtAppVersion = view.findViewById(R.id.txt_app_version);
-            txtAppVersion.setText(getString(R.string.msg_about_version) + " " + BuildConfig.VERSION_NAME);
-            final MaterialAlertDialogBuilder alert = new MaterialAlertDialogBuilder(this);
-            alert.setView(view);
-            alert.setPositiveButton(R.string.dialog_option_ok, (dialog, which) -> dialog.dismiss());
-            alert.show();
-        });
+        findViewById(R.id.btn_about).setOnClickListener(v ->
+                startActivity(new Intent(ActivitySettingsNew.this, ActivityAbout.class)));
 
     }
 
