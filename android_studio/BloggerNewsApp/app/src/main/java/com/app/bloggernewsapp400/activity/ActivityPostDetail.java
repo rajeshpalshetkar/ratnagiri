@@ -192,6 +192,9 @@ public class ActivityPostDetail extends AppCompatActivity {
             navigation.inflateMenu(R.menu.navigation_no_page);
         }
         navigation.setLabelVisibilityMode(BottomNavigationView.LABEL_VISIBILITY_LABELED);
+        // An article detail belongs to the News tab.
+        int newsItemId = sharedPref.getIsShowPageMenu() ? R.id.navigation_category : R.id.navigation_category;
+        navigation.setSelectedItemId(newsItemId);
         if (sharedPref.getIsDarkTheme()) {
             navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.color_dark_bottom_navigation));
         } else {
