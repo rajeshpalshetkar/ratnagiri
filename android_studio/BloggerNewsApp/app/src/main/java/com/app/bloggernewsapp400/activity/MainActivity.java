@@ -255,6 +255,9 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
             startActivity(intent);
             adsManager.destroyBannerAd();
             return true;
+        } else if (menuItem.getItemId() == R.id.action_refresh_config) {
+            refreshRemoteAppData();
+            return true;
         } else if (menuItem.getItemId() == R.id.action_more) {
             Intent intent;
             if (Config.ENABLE_NEW_APP_DESIGN) {
@@ -266,6 +269,19 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
             return true;
         }
         return super.onOptionsItemSelected(menuItem);
+    }
+
+    private void refreshRemoteAppData() {
+        if (!Tools.isConnect(this)) {
+            showSnackBar("इंटरनेट उपलब्ध नाही. कृपया कनेक्शन तपासा.");
+            return;
+        }
+        sharedPref.expireLastKnownConfig();
+        showSnackBar("नवीन ॲप डेटा तपासत आहोत...");
+        Intent intent = new Intent(this, ActivitySplash.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
     }
 
     public void handleOnBackPressed() {
