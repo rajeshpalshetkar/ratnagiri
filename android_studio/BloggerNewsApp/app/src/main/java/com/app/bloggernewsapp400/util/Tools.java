@@ -555,6 +555,14 @@ public class Tools {
 
     }
 
+    public static void applyWebViewTextSize(WebView webView, SharedPref sharedPref) {
+        if (webView == null || sharedPref == null) return;
+        int[] zoomLevels = {80, 90, 100, 110, 120};
+        int selected = sharedPref.getFontSize();
+        if (selected < 0 || selected >= zoomLevels.length) selected = 2;
+        webView.getSettings().setTextZoom(zoomLevels[selected]);
+    }
+
     public static void displayPostDescription(Activity activity, WebView webView, String htmlData, LinearLayout customView, FrameLayout fullScreenView, SharedPref sharedPref) {
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.getSettings().setDefaultTextEncodingName("UTF-8");
@@ -568,20 +576,7 @@ public class Tools {
 
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-        WebSettings webSettings = webView.getSettings();
-        if (sharedPref.getFontSize() == 0) {
-            webSettings.setDefaultFontSize(Constant.FONT_SIZE_XSMALL);
-        } else if (sharedPref.getFontSize() == 1) {
-            webSettings.setDefaultFontSize(Constant.FONT_SIZE_SMALL);
-        } else if (sharedPref.getFontSize() == 2) {
-            webSettings.setDefaultFontSize(Constant.FONT_SIZE_MEDIUM);
-        } else if (sharedPref.getFontSize() == 3) {
-            webSettings.setDefaultFontSize(Constant.FONT_SIZE_LARGE);
-        } else if (sharedPref.getFontSize() == 4) {
-            webSettings.setDefaultFontSize(Constant.FONT_SIZE_XLARGE);
-        } else {
-            webSettings.setDefaultFontSize(Constant.FONT_SIZE_MEDIUM);
-        }
+        applyWebViewTextSize(webView, sharedPref);
 
         String bgParagraph;
         String mimeType = "text/html; charset=UTF-8";
