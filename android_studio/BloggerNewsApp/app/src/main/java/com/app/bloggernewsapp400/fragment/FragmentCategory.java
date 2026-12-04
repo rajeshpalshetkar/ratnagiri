@@ -5,16 +5,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
+import android.text.TextUtils;
 import android.util.Log;
+import android.util.TypedValue;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -79,42 +83,73 @@ public class FragmentCategory extends Fragment {
         buildTiles();
         recyclerView.setAdapter(new RecyclerView.Adapter<TileHolder>() {
             @NonNull @Override public TileHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+                // UI only: modern card (icon badge + title + description), navy/gold accent.
                 CardView card = new CardView(activity);
-                card.setRadius(dp(14)); card.setCardElevation(dp(2));
+                card.setRadius(dp(16)); card.setCardElevation(dp(1));
                 card.setUseCompatPadding(true);
-                LinearLayout content = new LinearLayout(activity);
-                content.setOrientation(LinearLayout.VERTICAL);
-                content.setPadding(dp(14), dp(16), dp(14), dp(16));
+                card.setCardBackgroundColor(Color.WHITE);
+
+                LinearLayout box = new LinearLayout(activity);
+                box.setOrientation(LinearLayout.VERTICAL);
+                box.setPadding(dp(12), dp(12), dp(12), dp(10));
+                GradientDrawable border = new GradientDrawable();
+                border.setColor(Color.WHITE);
+                border.setCornerRadius(dp(16));
+                border.setStroke(dp(1), Color.parseColor("#E6E9F0"));
+                box.setBackground(border);
+
+                LinearLayout header = new LinearLayout(activity);
+                header.setOrientation(LinearLayout.HORIZONTAL);
+                header.setGravity(Gravity.CENTER_VERTICAL);
+
+                TextView icon = new TextView(activity);
+                icon.setGravity(Gravity.CENTER);
+                icon.setTextSize(18);
+                GradientDrawable badge = new GradientDrawable();
+                badge.setShape(GradientDrawable.OVAL);
+                badge.setColor(Color.parseColor("#FBF3DF"));
+                badge.setStroke(dp(1), Color.parseColor("#EAD9A8"));
+                icon.setBackground(badge);
+                header.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
 
                 TextView title = new TextView(activity);
-                title.setGravity(Gravity.START);
-                title.setTextColor(Color.rgb(35, 48, 65));
-                title.setTypeface(null, Typeface.NORMAL);
+                title.setTextColor(Color.parseColor("#1B2A4A"));
+                title.setTextSize(14);
+                title.setTypeface(null, Typeface.BOLD);
+                title.setMaxLines(2);
+                title.setEllipsize(TextUtils.TruncateAt.END);
+                LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                titleLp.setMarginStart(dp(8));
+                header.addView(title, titleLp);
+
+                box.addView(header, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
 
                 TextView description = new TextView(activity);
-                description.setGravity(Gravity.START);
-                description.setTextColor(Color.rgb(35, 48, 65));
-                description.setTypeface(null, Typeface.NORMAL);
-                LinearLayout.LayoutParams descriptionParams =
-                        new LinearLayout.LayoutParams(-1, -2);
-                descriptionParams.topMargin = dp(12);
-                content.addView(title, new LinearLayout.LayoutParams(-1, -2));
-                content.addView(description, descriptionParams);
-                card.addView(content, new CardView.LayoutParams(-1, -2));
-                return new TileHolder(card, title, description);
+                description.setTextColor(Color.parseColor("#5B6678"));
+                description.setTextSize(12);
+                description.setLineSpacing(dp(2), 1f);
+                description.setMaxLines(3);
+                description.setEllipsize(TextUtils.TruncateAt.END);
+                LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
+                descLp.topMargin = dp(8);
+                box.addView(description, descLp);
+
+                card.addView(box, new CardView.LayoutParams(-1, dp(132)));
+
+                if (Build.VERSION.SDK_INT >= 23) {
+                    TypedValue tv = new TypedValue();
+                    if (activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true) && tv.resourceId != 0) {
+                        card.setForeground(activity.getDrawable(tv.resourceId));
+                    }
+                }
+                return new TileHolder(card, icon, title, description);
             }
             @Override public void onBindViewHolder(@NonNull TileHolder holder, int position) {
                 PageTile tile = tiles.get(position);
-                int[] zoomLevels = {80, 90, 100, 110, 120};
-                int selectedFontSize = sharedPref.getFontSize();
-                if (selectedFontSize < 0 || selectedFontSize >= zoomLevels.length) {
-                    selectedFontSize = 2;
-                }
-                float scale = zoomLevels[selectedFontSize] / 100f;
-                holder.title.setText(tile.icon + "  " + tile.title);
+                holder.icon.setText(tile.icon);
+                holder.title.setText(tile.title);
                 holder.description.setText(tile.description);
-                holder.title.setTextSize(14 * scale);
-                holder.description.setTextSize(14 * scale);
+                holder.description.setVisibility(tile.description == null || tile.description.isEmpty() ? View.GONE : View.VISIBLE);
                 holder.itemView.setOnClickListener(v -> openTile(tile));
             }
             @Override public int getItemCount() { return tiles.size(); }
@@ -276,12 +311,9 @@ public class FragmentCategory extends Fragment {
 
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
     private static class TileHolder extends RecyclerView.ViewHolder {
-        final TextView title;
-        final TextView description;
-        TileHolder(@NonNull View itemView, TextView title, TextView description) {
-            super(itemView);
-            this.title = title;
-            this.description = description;
+        final TextView icon, title, description;
+        TileHolder(@NonNull View itemView, TextView icon, TextView title, TextView description) {
+            super(itemView); this.icon = icon; this.title = title; this.description = description;
         }
     }
 }
