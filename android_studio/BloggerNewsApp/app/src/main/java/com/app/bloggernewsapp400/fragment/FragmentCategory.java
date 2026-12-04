@@ -114,9 +114,9 @@ public class FragmentCategory extends Fragment {
 
                 TextView title = new TextView(activity);
                 title.setTextColor(Color.parseColor("#1B2A4A"));
-                title.setTextSize(14);
+                title.setTextSize(16);
                 title.setTypeface(null, Typeface.BOLD);
-                title.setMaxLines(2);
+                title.setMaxLines(3);
                 title.setEllipsize(TextUtils.TruncateAt.END);
                 LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                 titleLp.setMarginStart(dp(8));
@@ -126,9 +126,9 @@ public class FragmentCategory extends Fragment {
 
                 TextView description = new TextView(activity);
                 description.setTextColor(Color.parseColor("#5B6678"));
-                description.setTextSize(12);
+                description.setTextSize(14);
                 description.setLineSpacing(dp(2), 1f);
-                description.setMaxLines(3);
+                description.setMaxLines(4);
                 description.setEllipsize(TextUtils.TruncateAt.END);
                 LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT);
                 descLp.topMargin = dp(8);
