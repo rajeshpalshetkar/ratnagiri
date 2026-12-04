@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 import android.util.Log;
 
@@ -81,17 +82,39 @@ public class FragmentCategory extends Fragment {
                 CardView card = new CardView(activity);
                 card.setRadius(dp(14)); card.setCardElevation(dp(2));
                 card.setUseCompatPadding(true);
-                TextView text = new TextView(activity);
-                text.setPadding(dp(14), dp(16), dp(14), dp(16));
-                text.setGravity(Gravity.START); text.setTextColor(Color.rgb(35, 48, 65));
-                text.setTextSize(14); text.setBackgroundColor(Color.WHITE);
-                card.addView(text, new CardView.LayoutParams(-1, dp(116)));
-                return new TileHolder(card, text);
+                LinearLayout content = new LinearLayout(activity);
+                content.setOrientation(LinearLayout.VERTICAL);
+                content.setPadding(dp(14), dp(16), dp(14), dp(16));
+
+                TextView title = new TextView(activity);
+                title.setGravity(Gravity.START);
+                title.setTextColor(Color.rgb(35, 48, 65));
+                title.setTypeface(null, Typeface.NORMAL);
+
+                TextView description = new TextView(activity);
+                description.setGravity(Gravity.START);
+                description.setTextColor(Color.rgb(35, 48, 65));
+                description.setTypeface(null, Typeface.NORMAL);
+                LinearLayout.LayoutParams descriptionParams =
+                        new LinearLayout.LayoutParams(-1, -2);
+                descriptionParams.topMargin = dp(12);
+                content.addView(title, new LinearLayout.LayoutParams(-1, -2));
+                content.addView(description, descriptionParams);
+                card.addView(content, new CardView.LayoutParams(-1, -2));
+                return new TileHolder(card, title, description);
             }
             @Override public void onBindViewHolder(@NonNull TileHolder holder, int position) {
                 PageTile tile = tiles.get(position);
-                holder.text.setText(tile.icon + "  " + tile.title + "\n\n" + tile.description);
-                holder.text.setTypeface(null, Typeface.NORMAL);
+                int[] zoomLevels = {80, 90, 100, 110, 120};
+                int selectedFontSize = sharedPref.getFontSize();
+                if (selectedFontSize < 0 || selectedFontSize >= zoomLevels.length) {
+                    selectedFontSize = 2;
+                }
+                float scale = zoomLevels[selectedFontSize] / 100f;
+                holder.title.setText(tile.icon + "  " + tile.title);
+                holder.description.setText(tile.description);
+                holder.title.setTextSize(14 * scale);
+                holder.description.setTextSize(14 * scale);
                 holder.itemView.setOnClickListener(v -> openTile(tile));
             }
             @Override public int getItemCount() { return tiles.size(); }
@@ -253,7 +276,12 @@ public class FragmentCategory extends Fragment {
 
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
     private static class TileHolder extends RecyclerView.ViewHolder {
-        final TextView text;
-        TileHolder(@NonNull View itemView, TextView text) { super(itemView); this.text = text; }
+        final TextView title;
+        final TextView description;
+        TileHolder(@NonNull View itemView, TextView title, TextView description) {
+            super(itemView);
+            this.title = title;
+            this.description = description;
+        }
     }
 }
