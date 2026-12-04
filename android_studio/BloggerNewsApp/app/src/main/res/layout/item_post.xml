@@ -105,8 +105,10 @@
 
                 <TextView
                     android:id="@+id/txt_description"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
                     android:text="Lorem ipsum"
                     android:textSize="@dimen/post_secondary_font_size" />
 
