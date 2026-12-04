@@ -167,6 +167,8 @@ public class ActivitySettingsNew extends AppCompatActivity {
 
         findViewById(R.id.btn_clear_cache).setOnClickListener(v -> clearCache());
 
+        findViewById(R.id.btn_refresh_app_data).setOnClickListener(v -> refreshRemoteAppData());
+
         findViewById(R.id.btn_clear_search_history).setOnClickListener(view -> {
             AdapterSearchHistory adapterSearchHistory = new AdapterSearchHistory(this);
             if (adapterSearchHistory.getItemCount() > 0) {
@@ -297,6 +299,19 @@ public class ActivitySettingsNew extends AppCompatActivity {
         } else {
             ViewAnimation.collapse(view);
         }
+    }
+
+    private void refreshRemoteAppData() {
+        if (!Tools.isConnect(this)) {
+            showSnackBar(getString(R.string.msg_refresh_app_data_no_internet));
+            return;
+        }
+        sharedPref.expireLastKnownConfig();
+        showSnackBar(getString(R.string.msg_refresh_app_data_start));
+        Intent intent = new Intent(this, ActivitySplash.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void clearCache() {
