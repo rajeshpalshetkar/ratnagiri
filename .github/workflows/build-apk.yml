@@ -29,11 +29,34 @@ jobs:
       - name: Install Android 36 SDK packages
         run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Decode Android upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          for secret_name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!secret_name}" ]; then
+              echo "::error::Required GitHub secret $secret_name is missing"
+              exit 1
+            fi
+          done
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ratnagiri-upload-key.jks"
+          test -s "$RUNNER_TEMP/ratnagiri-upload-key.jks"
+          echo "Upload keystore decoded successfully."
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK and release AAB
+      - name: Build debug APK and signed release AAB
         working-directory: android_studio/BloggerNewsApp
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/ratnagiri-upload-key.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease
@@ -46,10 +69,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload release AAB
+      - name: Upload signed release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: ratnagiri-release-aab-unsigned
+          name: ratnagiri-release-aab-signed
           path: android_studio/BloggerNewsApp/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 14
