@@ -237,6 +237,21 @@ public class MainActivity extends AppCompatActivity implements DefaultLifecycleO
 
     }
 
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.hasExtra("open_navigation_tab")) {
+            int tabIndex = intent.getIntExtra("open_navigation_tab", 0);
+            if (sharedPref != null && sharedPref.getIsEnableRtlMode()) {
+                if (viewPagerRTL != null) viewPagerRTL.setCurrentItem(tabIndex);
+            } else {
+                if (viewPager != null) viewPager.setCurrentItem(tabIndex);
+            }
+        }
+    }
+
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
