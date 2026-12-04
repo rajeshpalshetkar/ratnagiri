@@ -27,12 +27,18 @@ import com.app.bloggernewsapp400.R;
 import com.app.bloggernewsapp400.activity.ActivityPageDetail;
 import com.app.bloggernewsapp400.database.prefs.SharedPref;
 import com.app.bloggernewsapp400.model.Post;
+import com.app.bloggernewsapp400.model.DistrictSection;
+import com.app.bloggernewsapp400.model.DistrictSections;
+import com.app.bloggernewsapp400.callback.CallbackConfig;
+import com.google.gson.Gson;
 import com.app.bloggernewsapp400.callback.CallbackPage;
 import com.app.bloggernewsapp400.rest.RestAdapter;
 import com.app.bloggernewsapp400.util.Tools;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +103,28 @@ public class FragmentCategory extends Fragment {
 
     private void buildTiles() {
         tiles.clear();
+        try {
+            String json = sharedPref.getLastKnownConfig();
+            if (json != null && !json.trim().isEmpty()) {
+                CallbackConfig config = new Gson().fromJson(json, CallbackConfig.class);
+                DistrictSections remote = config == null ? null : config.district_sections;
+                if (remote != null && remote.enabled) {
+                    if (remote.items != null) {
+                        List<DistrictSection> configured = new ArrayList<>();
+                        for (DistrictSection item : remote.items) {
+                            if (item != null && item.enabled && item.slug != null && !item.slug.trim().isEmpty()) configured.add(item);
+                        }
+                        Collections.sort(configured, Comparator.comparingInt(item -> item.order));
+                        for (DistrictSection item : configured) {
+                            tiles.add(new PageTile(item.title == null ? "माहिती" : item.title, item.description == null ? "" : item.description, item.slug, item.icon == null ? "📌" : item.icon));
+                        }
+                    }
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            Log.e("FragmentCategory", "Remote district section config error", e);
+        }
         tiles.add(new PageTile("जिल्हा परिचय", "रत्नागिरी जिल्ह्याची मूलभूत माहिती", "ratnagiri-district-information", "🏛️"));
         tiles.add(new PageTile("तालुके", "जिल्ह्यातील तालुके आणि त्यांची माहिती", "ratnagiri-district-talukas", "📍"));
         tiles.add(new PageTile("गाव निर्देशिका", "गावे आणि स्थानिक संदर्भ", "ratnagiri-village-directory", "🏘️"));
