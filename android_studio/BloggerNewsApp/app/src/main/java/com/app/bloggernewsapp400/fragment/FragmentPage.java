@@ -25,6 +25,15 @@ import com.app.bloggernewsapp400.adapter.AdapterPage;
 import com.app.bloggernewsapp400.callback.CallbackPage;
 import com.app.bloggernewsapp400.database.prefs.SharedPref;
 import com.app.bloggernewsapp400.model.Post;
+import com.app.bloggernewsapp400.model.InformationPage;
+import com.app.bloggernewsapp400.model.InformationPages;
+import com.app.bloggernewsapp400.callback.CallbackConfig;
+import com.google.gson.Gson;
+
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import com.app.bloggernewsapp400.rest.RestAdapter;
 import com.app.bloggernewsapp400.util.Constant;
 import com.app.bloggernewsapp400.util.Tools;
@@ -49,6 +58,10 @@ public class FragmentPage extends Fragment {
     List<Post> posts = new ArrayList<>();
     SharedPref sharedPref;
     Activity activity;
+    private InformationPages informationPagesConfig;
+    private boolean useConfiguredPages = false;
+    private final Map<String, Post> configuredPageResults = new HashMap<>();
+    private List<InformationPage> enabledConfiguredPages = new ArrayList<>();
 
     @Override
     public void onAttach(@NonNull Context context) {
@@ -61,6 +74,7 @@ public class FragmentPage extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         rootView = inflater.inflate(R.layout.fragment_page, container, false);
         sharedPref = new SharedPref(activity);
+        loadInformationPagesConfig();
         recyclerView = rootView.findViewById(R.id.recycler_view);
         lytShimmer = rootView.findViewById(R.id.shimmer_view_container);
         swipeRefreshLayout = rootView.findViewById(R.id.swipe_refresh_layout);
@@ -92,11 +106,17 @@ public class FragmentPage extends Fragment {
         swipeRefreshLayout.setOnRefreshListener(() -> {
             if (callbackCall != null && callbackCall.isExecuted()) callbackCall.cancel();
             adapterPage.resetListData();
+            configuredPageResults.clear();
             sharedPref.resetPageToken();
             requestAction();
         });
 
-        requestAction();
+        if (useConfiguredPages && enabledConfiguredPages.isEmpty()) {
+            swipeProgress(false);
+            showNoItemView(true);
+        } else {
+            requestAction();
+        }
 
         return rootView;
     }
@@ -127,14 +147,27 @@ public class FragmentPage extends Fragment {
             public void onResponse(@NonNull Call<CallbackPage> call, @NonNull Response<CallbackPage> response) {
                 CallbackPage resp = response.body();
                 if (resp != null) {
-                    displayApiResult(resp.items);
                     String token = resp.nextPageToken;
-                    if (token != null) {
-                        sharedPref.updatePageToken(token);
+                    if (useConfiguredPages) {
+                        collectConfiguredPages(resp.items);
+                        if (token != null && !hasAllConfiguredPages()) {
+                            sharedPref.updatePageToken(token);
+                            sharedPref.updateRetryToken(0);
+                            requestPostAPI();
+                        } else {
+                            sharedPref.resetPageToken();
+                            displayConfiguredPages();
+                            sharedPref.updateRetryToken(0);
+                        }
                     } else {
-                        sharedPref.resetPageToken();
+                        displayApiResult(resp.items);
+                        if (token != null) {
+                            sharedPref.updatePageToken(token);
+                        } else {
+                            sharedPref.resetPageToken();
+                        }
+                        sharedPref.updateRetryToken(0);
                     }
-                    sharedPref.updateRetryToken(0);
                 } else {
                     if (sharedPref.getRetryToken() < Constant.MAX_RETRY_TOKEN) {
                         if (sharedPref.getApiKeyPosition() >= totalKeys) {
@@ -158,6 +191,64 @@ public class FragmentPage extends Fragment {
                 }
             }
         });
+    }
+
+ 
+    private void loadInformationPagesConfig() {
+        try {
+            String json = sharedPref.getLastKnownConfig();
+            if (json == null || json.trim().isEmpty()) return;
+            CallbackConfig config = new Gson().fromJson(json, CallbackConfig.class);
+            if (config == null || config.information_pages == null || !config.information_pages.enabled) return;
+
+            informationPagesConfig = config.information_pages;
+            if (informationPagesConfig.pages == null) return;
+
+            useConfiguredPages = true;
+            enabledConfiguredPages.clear();
+            for (InformationPage page : informationPagesConfig.pages) {
+                if (page != null && page.enabled && page.id != null && !page.id.trim().isEmpty()) {
+                    enabledConfiguredPages.add(page);
+                }
+            }
+            Collections.sort(enabledConfiguredPages, Comparator.comparingInt(page -> page.order));
+        } catch (Exception e) {
+            Log.e("FragmentPage", "Unable to read information_pages configuration", e);
+            useConfiguredPages = false;
+            enabledConfiguredPages.clear();
+        }
+    }
+
+    private void collectConfiguredPages(List<Post> items) {
+        if (items == null) return;
+        for (Post post : items) {
+            if (post == null || post.id == null) continue;
+            for (InformationPage configured : enabledConfiguredPages) {
+                if (configured.id.trim().equals(post.id)) {
+                    if (configured.title != null && !configured.title.trim().isEmpty()) {
+                        post.title = configured.title;
+                    }
+                    configuredPageResults.put(post.id, post);
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean hasAllConfiguredPages() {
+        return configuredPageResults.size() >= enabledConfiguredPages.size();
+    }
+
+    private void displayConfiguredPages() {
+        List<Post> selected = new ArrayList<>();
+        for (InformationPage configured : enabledConfiguredPages) {
+            Post post = configuredPageResults.get(configured.id);
+            if (post != null) selected.add(post);
+        }
+        adapterPage.resetListData();
+        adapterPage.insertData(selected);
+        swipeProgress(false);
+        showNoItemView(selected.isEmpty());
     }
 
     private void displayApiResult(final List<Post> items) {
