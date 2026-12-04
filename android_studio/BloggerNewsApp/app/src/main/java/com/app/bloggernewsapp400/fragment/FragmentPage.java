@@ -75,6 +75,7 @@ public class FragmentPage extends Fragment {
         rootView = inflater.inflate(R.layout.fragment_page, container, false);
         sharedPref = new SharedPref(activity);
         loadInformationPagesConfig();
+        if (useConfiguredPages) sharedPref.resetPageToken();
         recyclerView = rootView.findViewById(R.id.recycler_view);
         lytShimmer = rootView.findViewById(R.id.shimmer_view_container);
         swipeRefreshLayout = rootView.findViewById(R.id.swipe_refresh_layout);
@@ -108,7 +109,12 @@ public class FragmentPage extends Fragment {
             adapterPage.resetListData();
             configuredPageResults.clear();
             sharedPref.resetPageToken();
-            requestAction();
+            if (useConfiguredPages && enabledConfiguredPages.isEmpty()) {
+                swipeProgress(false);
+                showNoItemView(true);
+            } else {
+                requestAction();
+            }
         });
 
         if (useConfiguredPages && enabledConfiguredPages.isEmpty()) {
