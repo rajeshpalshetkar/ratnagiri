@@ -1,5 +1,6 @@
 package com.app.bloggernewsapp400.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,9 +27,11 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.app.bloggernewsapp400.Config;
 import com.app.bloggernewsapp400.R;
 import com.app.bloggernewsapp400.callback.CallbackPageDetail;
+import com.app.bloggernewsapp400.database.prefs.AdsPref;
 import com.app.bloggernewsapp400.database.prefs.SharedPref;
 import com.app.bloggernewsapp400.database.sqlite.DbFavorite;
 import com.app.bloggernewsapp400.rest.RestAdapter;
+import com.app.bloggernewsapp400.util.AdsManager;
 import com.app.bloggernewsapp400.util.AppBarLayoutBehavior;
 import com.app.bloggernewsapp400.util.Constant;
 import com.app.bloggernewsapp400.util.Tools;
@@ -37,6 +40,8 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import androidx.core.content.ContextCompat;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -65,6 +70,9 @@ public class ActivityPageDetail extends AppCompatActivity {
     private String singleChoiceSelected;
     DbFavorite dbFavorite;
     SharedPref sharedPref;
+    AdsPref adsPref;
+    AdsManager adsManager;
+    BottomNavigationView navigation;
     String id, title;
     OnBackPressedDispatcher onBackPressedDispatcher;
 
@@ -79,7 +87,11 @@ public class ActivityPageDetail extends AppCompatActivity {
 
         dbFavorite = new DbFavorite(this);
         sharedPref = new SharedPref(this);
+        adsPref = new AdsPref(this);
+        adsManager = new AdsManager(this);
         Tools.setNavigation(this);
+        setupFooterNavigation();
+        adsManager.loadBannerAd(adsPref.getIsBannerHome());
         Tools.setupAppBarLayout(this);
 
         AppBarLayout appBarLayout = findViewById(R.id.appBarLayout);
@@ -130,6 +142,43 @@ public class ActivityPageDetail extends AppCompatActivity {
 
         handleOnBackPressed();
 
+    }
+
+
+    private void setupFooterNavigation() {
+        navigation = findViewById(R.id.navigation);
+        navigation.getMenu().clear();
+        if (sharedPref.getIsShowPageMenu()) {
+            navigation.inflateMenu(R.menu.navigation_default);
+        } else {
+            navigation.inflateMenu(R.menu.navigation_no_page);
+        }
+        navigation.setLabelVisibilityMode(BottomNavigationView.LABEL_VISIBILITY_LABELED);
+        if (sharedPref.getIsDarkTheme()) {
+            navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.color_dark_bottom_navigation));
+        } else {
+            navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.color_light_bottom_navigation));
+        }
+        navigation.setOnItemSelectedListener(item -> {
+            int tabIndex;
+            if (item.getItemId() == R.id.navigation_recent) {
+                tabIndex = 0;
+            } else if (item.getItemId() == R.id.navigation_page) {
+                tabIndex = 1;
+            } else if (item.getItemId() == R.id.navigation_category) {
+                tabIndex = sharedPref.getIsShowPageMenu() ? 2 : 1;
+            } else if (item.getItemId() == R.id.navigation_favorite) {
+                tabIndex = sharedPref.getIsShowPageMenu() ? 3 : 2;
+            } else {
+                return false;
+            }
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra("open_navigation_tab", tabIndex);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+            return true;
+        });
     }
 
     public void handleOnBackPressed() {
@@ -305,6 +354,9 @@ public class ActivityPageDetail extends AppCompatActivity {
             this.callbackCall.cancel();
         }
         lytShimmer.stopShimmer();
+        if (adsManager != null) {
+            adsManager.destroyBannerAd();
+        }
         super.onDestroy();
     }
 
